@@ -1,0 +1,77 @@
+experiment:
+  name: dgraph_phase1_tgn
+  seed: 2025
+
+data:
+  npz_path: phase1/phase1_gdata.npz
+  processed_dir: data/processed
+  val_ratio: 0.1
+  use_temporal: true
+  feature_engineering:
+    enable: true
+    recency_thresholds: [0.75, 0.9, 0.98]
+    normalize: zscore
+    include_edge_type_hist: true
+    include_degree_balance: true
+    include_centrality: false  # 回滚：禁用（太慢）
+    include_time_windows: false  # 回滚：引入噪声，禁用
+
+model:
+  type: tgn
+  hidden_dim: 256
+  num_layers: 3
+  num_heads: 4
+  dropout: 0.1
+  memory_dim: 512
+  time_dim: 64
+  # pretrained_encoder_path: models/checkpoints/dgraph_phase1_tgn_mae.pt  # fifth使用从头训练
+  freeze_encoder_epochs: 0
+
+training:
+  batch_size: 20000
+  num_neighbors: [10, 10]
+  epochs: 15
+  lr: 0.0005
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  lr_scheduler: cosine
+  gradient_clip: 1.0
+  log_interval: 20
+  patience: 8
+  sampler:
+    enable: true
+    positive_multiplier: 10.0
+    recency_weight: 1.0
+    anneal_gamma: 1.03
+    min_prob: 1.0e-6
+  loss:
+    type: cross_entropy
+
+inference:
+  batch_size: 32768
+  output_path: outputs/submissions/phase1_tgn.npy
+
+pretrain:
+  enable: true
+  mask_rate: 0.4
+  epochs: 15
+  batch_size: 49152
+  lr: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  num_neighbors: [20, 15]
+  edge_loss_weight: 0.5
+  temporal_contrast_weight: 0.0
+  amp: true
+  output_path: models/checkpoints/dgraph_phase1_tgn_mae.pt
+
+ensemble:
+  models:
+    - config: configs/dgraph_phase1.yaml
+      checkpoint: models/checkpoints/dgraph_phase1_tgn_best.pt
+      weight: 0.6
+    - config: configs/dgraph_phase1_graphsage.yaml
+      checkpoint: models/checkpoints/dgraph_phase1_graphsage_best.pt
+      weight: 0.4
+  output_path: outputs/submissions/phase1_ensemble.npy
+

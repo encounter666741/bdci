@@ -1,0 +1,47 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+
+# 数据文件（太大，不提交）
+*.npz
+*.npy
+*.pkl
+*.pt
+*.pth
+phase1.zip
+data/raw/
+data/processed/
+data/features/
+
+# Notebook 缓存
+.ipynb_checkpoints/
+
+# 日志与产出
+outputs/**
+!outputs/submissions/
+!outputs/submissions/.gitkeep
+*.log
+
+# 临时文件
+temp_*.py
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 训练产出（保留在本地，不提交GitHub）
+models/checkpoints/*
+!models/checkpoints/.gitkeep

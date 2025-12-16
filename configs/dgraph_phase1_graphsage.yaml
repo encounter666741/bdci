@@ -1,0 +1,66 @@
+experiment:
+  name: dgraph_phase1_graphsage
+  seed: 2025
+
+data:
+  npz_path: phase1/phase1_gdata.npz
+  processed_dir: data/processed
+  val_ratio: 0.1
+  use_temporal: false
+  feature_engineering:
+    enable: true
+    recency_thresholds: [0.75, 0.9, 0.98]
+    normalize: zscore
+    include_edge_type_hist: true
+    include_degree_balance: true
+    include_centrality: false
+    include_time_windows: false
+
+model:
+  type: graphsage
+  hidden_dim: 256
+  num_layers: 3
+  dropout: 0.3
+  num_heads: 4
+  time_dim: 64
+  pretrained_encoder_path: models/checkpoints/dgraph_phase1_graphsage_mae.pt
+  freeze_encoder_epochs: 0
+
+training:
+  batch_size: 20000
+  num_neighbors: [15, 10]
+  epochs: 15
+  lr: 0.0007
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  lr_scheduler: cosine
+  gradient_clip: 1.0
+  log_interval: 20
+  patience: 8
+  sampler:
+    enable: true
+    positive_multiplier: 12.0
+    recency_weight: 0.8
+    anneal_gamma: 1.03
+    min_prob: 1.0e-6
+  loss:
+    type: cross_entropy
+
+inference:
+  batch_size: 32768
+  output_path: outputs/submissions/phase1_graphsage.npy
+
+pretrain:
+  enable: true
+  mask_rate: 0.4
+  epochs: 15
+  batch_size: 49152
+  lr: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  num_neighbors: [20, 15]
+  edge_loss_weight: 0.5
+  temporal_contrast_weight: 0.0
+  amp: true
+  output_path: models/checkpoints/dgraph_phase1_graphsage_mae.pt
+
